@@ -192,7 +192,13 @@ class RecorderService : Service() {
 
     private fun createChannels() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_REC, "녹화 중", NotificationManager.IMPORTANCE_LOW))
+        // Kept off the lock screen, so a demo video shows only the app's own alert there.
+        nm.deleteNotificationChannel("rec")
+        nm.createNotificationChannel(
+            NotificationChannel(CH_REC, "녹화 중", NotificationManager.IMPORTANCE_LOW).apply {
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
+            },
+        )
         nm.createNotificationChannel(NotificationChannel(CH_DONE, "녹화 완료", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
@@ -212,6 +218,7 @@ class RecorderService : Service() {
             .setUsesChronometer(true)
             .setShowWhen(true)
             .setOngoing(true)
+            .setVisibility(Notification.VISIBILITY_SECRET)
             .setContentIntent(stop)
             .addAction(Notification.Action.Builder(null, "멈추기", stop).build())
             .addAction(Notification.Action.Builder(null, "앱 열기", open).build())
@@ -239,7 +246,7 @@ class RecorderService : Service() {
         const val EXTRA_CODE = "code"
         const val EXTRA_DATA = "data"
         const val EXTRA_MIC = "mic"
-        private const val CH_REC = "rec"
+        private const val CH_REC = "recording"
         private const val CH_DONE = "done"
         private const val ID_REC = 1
         private const val ID_DONE = 2
